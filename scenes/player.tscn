@@ -1,0 +1,167 @@
+[gd_scene load_steps=21 format=3 uid="uid://bkwxa1e4umejq"]
+
+[ext_resource type="Script" uid="uid://euii04k278tb" path="res://scripts/player_controller.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bnk7xkjv0xgwm" path="res://assets/player/Idle.fbx" id="2_idle"]
+[ext_resource type="Script" uid="uid://eg30hh67hu23" path="res://scripts/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" uid="uid://babjens4xecsi" path="res://scripts/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Animation" path="res://animations/player/idle.tres" id="6_idle_anim"]
+[ext_resource type="Animation" path="res://animations/player/running.tres" id="7_running_anim"]
+[ext_resource type="Animation" path="res://animations/player/punch.tres" id="8_punch_anim"]
+[ext_resource type="Animation" path="res://animations/player/cross_punch.tres" id="9_cross_punch_anim"]
+[ext_resource type="Animation" path="res://animations/player/stagger.tres" id="10_stagger_anim"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_player"]
+_data = {
+&"cross_punch": ExtResource("9_cross_punch_anim"),
+&"idle": ExtResource("6_idle_anim"),
+&"punch": ExtResource("8_punch_anim"),
+&"running": ExtResource("7_running_anim"),
+&"stagger": ExtResource("10_stagger_anim")
+}
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_1"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_hurtbox"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hurtbox"]
+transparency = 1
+albedo_color = Color(0.2, 0.8, 0.2, 0.4)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hitbox"]
+radius = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_hitbox"]
+radius = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hitbox"]
+transparency = 1
+albedo_color = Color(0.9, 0.2, 0.2, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_white"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_hp"]
+gradient = SubResource("Gradient_white")
+width = 22
+height = 10
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_idle")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_player")
+}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+tree_root = SubResource("AnimationNodeStateMachine_1")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_hurtbox")
+
+[node name="DebugMesh" type="MeshInstance3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_hurtbox")
+surface_material_override/0 = SubResource("StandardMaterial3D_hurtbox")
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("5_hitbox")
+damage = 25
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.6)
+shape = SubResource("SphereShape3D_hitbox")
+
+[node name="DebugMesh" type="MeshInstance3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.6)
+mesh = SubResource("SphereMesh_hitbox")
+surface_material_override/0 = SubResource("StandardMaterial3D_hitbox")
+
+[node name="HPBar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+visible = false
+
+[node name="Background1" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
+cast_shadow = 0
+modulate = Color(0.15, 0.15, 0.15, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Fill1" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.01)
+cast_shadow = 0
+modulate = Color(0.2, 0.8, 0.2, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Background2" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0)
+cast_shadow = 0
+modulate = Color(0.15, 0.15, 0.15, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Fill2" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0.01)
+cast_shadow = 0
+modulate = Color(0.2, 0.8, 0.2, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Background3" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+modulate = Color(0.15, 0.15, 0.15, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Fill3" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+cast_shadow = 0
+modulate = Color(0.2, 0.8, 0.2, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Background4" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+cast_shadow = 0
+modulate = Color(0.15, 0.15, 0.15, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Fill4" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0.01)
+cast_shadow = 0
+modulate = Color(0.2, 0.8, 0.2, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Background5" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+cast_shadow = 0
+modulate = Color(0.15, 0.15, 0.15, 1)
+texture = SubResource("GradientTexture2D_hp")
+
+[node name="Fill5" type="Sprite3D" parent="HPBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.01)
+cast_shadow = 0
+modulate = Color(0.2, 0.8, 0.2, 1)
+texture = SubResource("GradientTexture2D_hp")
